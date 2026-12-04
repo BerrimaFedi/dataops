@@ -39,8 +39,8 @@ class NumberedCanvas(canvas.Canvas):
         
         # Header (Pages 2+)
         if self._pageNumber > 1:
-            self.drawString(40, 842 - 32, "Rapport DataOps — Du Script Fragile à l'ELT Moderne (TP1, TP2, TP3)")
-            self.drawRightString(595 - 40, 842 - 32, "Octobre 2026")
+            self.drawString(40, 842 - 32, "Rapport DataOps — Du Script Fragile à la Porte de Qualité (TP1 à TP4)")
+            self.drawRightString(595 - 40, 842 - 32, "Décembre 2026")
             self.setStrokeColor(colors.HexColor("#CBD5E1"))
             self.setLineWidth(0.5)
             self.line(40, 842 - 36, 595 - 40, 842 - 36)
@@ -53,7 +53,7 @@ class NumberedCanvas(canvas.Canvas):
         self.drawRightString(595 - 40, 24, f"Page {self._pageNumber} / {page_count}")
         self.restoreState()
 
-def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
+def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3_TP4.pdf"):
     doc = SimpleDocTemplate(
         filename,
         pagesize=A4,
@@ -168,20 +168,20 @@ def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
     # EN-TÊTE / COUVERTURE
     # ==========================
     story.append(Paragraph("Rapport DataOps d'Ingénierie des Données", title_style))
-    story.append(Paragraph("Du Script Fragile à l'ELT Moderne avec DuckDB, dbt, Git et DVC — TP 1, TP 2 & TP 3", subtitle_style))
+    story.append(Paragraph("Du Script Fragile à la Porte de Qualité avec DuckDB, dbt, Git, DVC, Pandera et GitHub Actions — TP 1 à TP 4", subtitle_style))
     story.append(HRFlowable(width="100%", thickness=2, color=c_accent, spaceBefore=0, spaceAfter=12))
 
     # Bloc Métadonnées & Statut
     meta_data = [
         [
-            Paragraph("<b>Auteurs :</b> Équipe DataOps", body_style),
-            Paragraph("<b>Environnement :</b> Python 3.13.17 | DuckDB 2.0 | dbt 1.12", body_style),
+            Paragraph("<b>Auteur :</b> Fedi Berrima", body_style),
+            Paragraph("<b>Environnement :</b> Python 3.13 / 3.12 (CI) | DuckDB 1.5 | dbt 1.12", body_style),
             Paragraph("<b>Statut global :</b> <font color='#059669'><b>100% VALIDÉ</b></font>", body_style)
         ],
         [
-            Paragraph("<b>Date :</b> Novembre 2026", body_style),
-            Paragraph("<b>Dépôt :</b> dataops-lab1 (Git + DVC)", body_style),
-            Paragraph("<b>Certification :</b> 16/16 tests dbt | 6/6 tests pytest", body_style)
+            Paragraph("<b>Date :</b> Décembre 2026", body_style),
+            Paragraph("<b>Dépôt :</b> github.com/BerrimaFedi/dataops", body_style),
+            Paragraph("<b>Certification :</b> 16/16 dbt | 6/6 pytest | CI verte", body_style)
         ]
     ]
     meta_table = Table(meta_data, colWidths=[170, 205, 140])
@@ -205,7 +205,7 @@ def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
         "Ce projet documente la transformation progressive et industrielle d'un processus de traitement de données pour une boutique en ligne. "
         "Parti d'un script Python naïf présentant des failles critiques (erreurs silencieuses, surestimation de +66.8% du CA), le projet a évolué vers "
         "un pipeline modulaire testé (TP1), versionné au niveau code et données avec Git et DVC (TP2), puis intégralement réarchitecturé selon le paradigme "
-        "ELT moderne avec un entrepôt analytique DuckDB et dbt (TP3).",
+        "ELT moderne avec un entrepôt analytique DuckDB et dbt (TP3), et enfin protégé par une porte de qualité automatique : contrat de données, Pandera et GitHub Actions (TP4).",
         body_style
     ))
 
@@ -228,6 +228,12 @@ def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
             Paragraph("Chargement brut tel quel, transformation SQL en couches, tests singuliers, tests unitaires dbt.", table_cell),
             Paragraph("DuckDB, dbt Core, Jinja, SQL", table_cell),
             Paragraph("<font color='#059669'><b>PASS=14 (PASS=16)</b></font><br/>Total exact: <b>8 835,40 €</b><br/>Lignage automatique généré", table_cell)
+        ],
+        [
+            Paragraph("<b>TP 4</b> — Porte de qualité (contrat, Pandera, CI)", table_cell_bold),
+            Paragraph("Contrat ODCS, validation à l'entrée, test de régression, CI en 3 jobs, workflow de nuit.", table_cell),
+            Paragraph("datacontract, Pandera, ruff, GitHub Actions", table_cell),
+            Paragraph("<font color='#059669'><b>CI verte sur main</b></font><br/>Référence 8 835,40 €<br/>PR #1 et #2 refusées", table_cell)
         ]
     ]
     summary_table = Table(summary_rows, colWidths=[120, 155, 110, 130])
@@ -443,9 +449,122 @@ def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
     story.append(PageBreak())
 
     # ==========================
+    # TP 4 : PORTE DE QUALITÉ
+    # ==========================
+    story.append(Paragraph("5. TP 4 — Une Vraie Porte de Qualité : Contrat, Pandera et GitHub Actions", h1_style))
+    story.append(Paragraph(
+        "<b>Constat de départ (étape 0) :</b> la CI du TP1 était rouge sans que personne ne touche au code. Depuis le TP2, "
+        "<code>data/raw/*.csv</code> est suivi par DVC et non par Git : la machine de la CI ne reçoit que le pointeur <code>data/raw.dvc</code>, "
+        "jamais les fichiers, d'où <code>FileNotFoundError: data/raw/orders_day1.csv</code>. Solution : un petit échantillon de test "
+        "(<code>tests/fixtures/orders_sample.csv</code>, copie du jour 1, 35 commandes, résultat connu 8 835,40 €) versionné directement dans Git.",
+        body_style
+    ))
+
+    story.append(Paragraph("<b>Les trois niveaux de contrôle ajoutés :</b>", h2_style))
+    gate_data = [
+        [Paragraph("Contrôle", table_header), Paragraph("Fichier", table_header), Paragraph("Ce qu'il vérifie", table_header), Paragraph("Résultat sur J1 / J2 / J3", table_header)],
+        [
+            Paragraph("<b>Contrat de données</b> (ODCS v3.2)", table_cell_bold),
+            Paragraph("<code>contracts/orders.yaml</code>", table_cell),
+            Paragraph("La <b>forme</b> du fichier : colonnes présentes, champs <code>required</code> non vides (13 contrôles). Pas les montants.", table_cell),
+            Paragraph("J1 et J2 : <b>valid</b> (13 checks).<br/>J3 : <b>invalid</b>, <code>'unit_price' is missing</code>, exit 1.", table_cell)
+        ],
+        [
+            Paragraph("<b>Pandera</b> à l'entrée", table_cell_bold),
+            Paragraph("<code>pipeline/schema.py</code><br/><code>load_raw.py</code>", table_cell),
+            Paragraph("Le fichier entier avant chargement : <code>strict=True</code>, <code>coerce=True</code>, au moins 80 % de prix plausibles.", table_cell),
+            Paragraph("J1 : 35 lignes chargées, exit 0.<br/>J2 : REFUSED (prix implausibles).<br/>J3 : REFUSED (<code>price</code> en trop, <code>unit_price</code> absent). Rien n'est chargé.", table_cell)
+        ],
+        [
+            Paragraph("<b>Test de régression</b>", table_cell_bold),
+            Paragraph("<code>report_md.py</code>", table_cell),
+            Paragraph("Compare le total du rapport au chiffre de référence 8 835,40 € sur l'échantillon.", table_cell),
+            Paragraph("8835.40 : tableau des 5 pays, exit 0.<br/>9999 : <code>REGRESSION</code>, exit 1.", table_cell)
+        ]
+    ]
+    gate_table = Table(gate_data, colWidths=[90, 95, 160, 170])
+    gate_table.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), c_accent_dark),
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOX', (0,0), (-1,-1), 1, c_border),
+        ('INNERGRID', (0,0), (-1,-1), 0.5, c_border),
+        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, c_bg_light]),
+        ('TOPPADDING', (0,0), (-1,-1), 4),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+    ]))
+    story.append(gate_table)
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph("<b>Workflows GitHub Actions :</b>", h2_style))
+    story.append(Paragraph(
+        "• <b><code>ci.yml</code></b> — déclenché sur chaque pull request et sur chaque push vers <code>main</code>. Trois jobs enchaînés par "
+        "<code>needs</code>, du plus rapide au plus lent : <b>lint</b> (ruff) → <b>python-tests</b> (pytest) → <b>data-quality</b> "
+        "(contrat sur l'échantillon, Pandera + chargement, <code>dbt build</code>, chiffre de référence). Le rapport est écrit dans "
+        "<code>$GITHUB_STEP_SUMMARY</code> et <code>run_results.json</code> est gardé comme artefact <code>dbt-results</code> (<code>if: always()</code>).<br/>"
+        "• <b><code>nightly.yml</code></b> — planifié chaque jour à 5 h 00 UTC (<code>cron: \"0 5 * * *\"</code>) et lançable à la main "
+        "(<code>workflow_dispatch</code>). Il reconstruit tout, génère la documentation dbt et la publie comme artefact <code>dbt-docs</code>.",
+        body_style
+    ))
+
+    story.append(Paragraph("<b>La porte de qualité mise à l'épreuve :</b>", h2_style))
+    pr_data = [
+        [Paragraph("Changement proposé", table_header), Paragraph("lint", table_header), Paragraph("python-tests", table_header), Paragraph("data-quality", table_header), Paragraph("Décision", table_header)],
+        [
+            Paragraph("<b>quality-gate</b> + <b>nightly</b> (fusionnés dans main)", table_cell_bold),
+            Paragraph("<font color='#059669'><b>vert</b></font>", table_cell),
+            Paragraph("<font color='#059669'><b>vert</b></font>", table_cell),
+            Paragraph("<font color='#059669'><b>vert</b></font> — Total 8 835,40", table_cell),
+            Paragraph("Fusionné", table_cell)
+        ],
+        [
+            Paragraph("<b>PR #1</b> — fournisseur : <code>unit_price</code> devient <code>price</code>", table_cell_bold),
+            Paragraph("<font color='#059669'><b>vert</b></font>", table_cell),
+            Paragraph("<font color='#059669'><b>vert</b></font>", table_cell),
+            Paragraph("<font color='#DC2626'><b>rouge</b></font> à « Data contract on the sample »", table_cell),
+            Paragraph("Fermée sans fusion", table_cell)
+        ],
+        [
+            Paragraph("<b>PR #2</b> — collègue : quantités jusqu'à -4 acceptées", table_cell_bold),
+            Paragraph("<font color='#059669'><b>vert</b></font>", table_cell),
+            Paragraph("<font color='#DC2626'><b>rouge</b></font> : <code>test_negative_quantity_is_rejected</code>", table_cell),
+            Paragraph("<b>sauté</b> (<code>needs</code>)", table_cell),
+            Paragraph("Fermée sans fusion", table_cell)
+        ]
+    ]
+    pr_table = Table(pr_data, colWidths=[150, 45, 110, 120, 90])
+    pr_table.setStyle(TableStyle([
+        ('BACKGROUND', (0,0), (-1,0), c_primary),
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+        ('BOX', (0,0), (-1,-1), 1, c_border),
+        ('INNERGRID', (0,0), (-1,-1), 0.5, c_border),
+        ('ROWBACKGROUNDS', (0,1), (-1,-1), [colors.white, c_bg_light]),
+        ('TOPPADDING', (0,0), (-1,-1), 4),
+        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
+    ]))
+    story.append(pr_table)
+    story.append(Spacer(1, 8))
+
+    story.append(Paragraph("<b>Exécutions à rendre :</b>", h2_style))
+    story.append(Paragraph(
+        "• CI verte sur <code>main</code> : <link href='https://github.com/BerrimaFedi/dataops/actions/runs/45874895282' color='#2563EB'>"
+        "github.com/BerrimaFedi/dataops/actions/runs/45874895282</link><br/>"
+        "• Nightly lancé à la main sur <code>main</code> : <link href='https://github.com/BerrimaFedi/dataops/actions/runs/47302750638' color='#2563EB'>"
+        "github.com/BerrimaFedi/dataops/actions/runs/47302750638</link>",
+        body_style
+    ))
+    story.append(Paragraph(
+        "<b>À retenir :</b> le contrat juge la forme des données, Pandera juge le fichier entier avant de le charger, dbt juge chaque ligne, "
+        "pytest juge le code et le chiffre de référence juge le résultat. Une PR rouge ne doit jamais être fusionnée. "
+        "<i>Remarque :</i> les avertissements « Node.js 20 is deprecated » dans les exécutions sont informatifs et ne font pas échouer les jobs.",
+        body_style
+    ))
+
+    story.append(PageBreak())
+
+    # ==========================
     # SYNTHÈSE DES PRATIQUES
     # ==========================
-    story.append(Paragraph("5. Synthèse des Bonnes Pratiques DataOps Validées", h1_style))
+    story.append(Paragraph("6. Synthèse des Bonnes Pratiques DataOps Validées", h1_style))
     
     practices_data = [
         [Paragraph("Pilier DataOps", table_header), Paragraph("Principe Théorique", table_header), Paragraph("Mise en Pratique dans le Projet", table_header)],
@@ -476,8 +595,8 @@ def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
         ],
         [
             Paragraph("<b>Intégration Continue (CI)</b>", table_cell_bold),
-            Paragraph("Exécution automatique des tests à chaque push ou Pull Request.", table_cell),
-            Paragraph("Workflow GitHub Actions configuré dans <code>.github/workflows/ci.yml</code>.", table_cell)
+            Paragraph("Exécution automatique des tests à chaque push ou Pull Request ; ce qui est rouge n'est pas fusionné.", table_cell),
+            Paragraph("<code>ci.yml</code> en 3 jobs (lint, python-tests, data-quality) sur chaque PR, et <code>nightly.yml</code> planifié chaque nuit.", table_cell)
         ]
     ]
     practices_table = Table(practices_data, colWidths=[120, 165, 230])
@@ -495,9 +614,9 @@ def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
     # Bloc Conclusion & Signature
     story.append(Paragraph("<b>Conclusion :</b>", h2_style))
     story.append(Paragraph(
-        "Ce cycle de trois TP démontre avec rigueur comment transformer un script artisanal en une plateforme d'ingénierie de données robuste, "
+        "Ce cycle de quatre TP démontre avec rigueur comment transformer un script artisanal en une plateforme d'ingénierie de données robuste, "
         "collaborative et pérenne. L'équipe dispose désormais d'un pipeline ELT moderne, d'un entrepôt analytique autonome, d'une couverture "
-        "complète de tests de qualité, et d'un couplage parfait entre l'historique du code et celui des données.",
+        "complète de tests de qualité, d'un couplage parfait entre l'historique du code et celui des données, et d'une CI qui refuse automatiquement tout changement — de code comme de données — qui casserait le rapport.",
         body_style
     ))
     story.append(Spacer(1, 8))
@@ -507,5 +626,5 @@ def build_pdf(filename="Rapport_DataOps_TP1_TP2_TP3.pdf"):
     print(f"PDF successfully generated: {filename}")
 
 if __name__ == "__main__":
-    out_file = sys.argv[1] if len(sys.argv) > 1 else "Rapport_DataOps_TP1_TP2_TP3.pdf"
+    out_file = sys.argv[1] if len(sys.argv) > 1 else "Rapport_DataOps_TP1_TP2_TP3_TP4.pdf"
     build_pdf(out_file)

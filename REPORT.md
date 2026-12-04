@@ -1,6 +1,6 @@
 # Rapport DataOps — Compte-Rendu des Travaux Pratiques
 
-Étudiants : Equipe DataOps (TP1, TP2, TP3)
+Étudiant : Fedi Berrima (TP1, TP2, TP3, TP4)
 
 ---
 
@@ -209,3 +209,43 @@ Pour y remédier, on peut :
 Done. PASS=14 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=14
 ```
 *(Et PASS=16 avec le modèle bonus `revenue_by_product`)*
+
+---
+
+## TP4 — Une vraie porte de qualité : contrat, Pandera et GitHub Actions
+
+### Étape 0 — Pourquoi la CI du TP1 était rouge sans que personne ne touche au code
+Depuis le TP2, les CSV de `data/raw/` sont suivis par DVC et non par Git : le dépôt ne contient que le pointeur `data/raw.dvc`. La machine de la CI clone le dépôt sans les données, donc `python run_pipeline.py data/raw/orders_day1.csv` échouait avec `FileNotFoundError: data/raw/orders_day1.csv`. Correction : un petit échantillon `tests/fixtures/orders_sample.csv` (copie du jour 1, 35 commandes, total connu 8 835,40), versionné dans Git car c'est un fichier de test qui ne change pas.
+
+### Ce qui a été ajouté
+| Fichier | Rôle |
+| :--- | :--- |
+| `tests/fixtures/orders_sample.csv` | Échantillon de la CI |
+| `contracts/orders.yaml` | Contrat de données ODCS v3.2 (forme du fichier) |
+| `pipeline/schema.py` | Schéma Pandera (`strict=True`, `coerce=True`, ≥ 80 % de prix plausibles) |
+| `load_raw.py` | Valide le fichier avec Pandera avant de charger |
+| `report_md.py` | Rapport Markdown + test de régression sur 8 835,40 |
+| `.github/workflows/ci.yml` | 3 jobs : lint → python-tests → data-quality |
+| `.github/workflows/nightly.yml` | Chaque nuit à 5 h UTC + lancement manuel, publie la doc dbt |
+
+### Vérifications locales
+| Contrôle | Jour 1 / échantillon | Jour 2 | Jour 3 |
+| :--- | :--- | :--- | :--- |
+| `datacontract test` | valid, 13 checks | valid, 13 checks (le contrat ne vérifie pas les montants) | invalid : `'unit_price' is missing`, exit 1 |
+| Pandera (`load_raw.py`) | 35 lignes chargées, exit 0 | REFUSED : `more than 20 % of the prices are implausible`, exit 1 | REFUSED : `column_in_schema price` + `column_in_dataframe unit_price`, exit 1 |
+| `report_md.py` | 8835.40 → exit 0 ; 9999 → `REGRESSION`, exit 1 | — | — |
+
+`ruff check .` : All checks passed! · `pytest` : 6 passed · `dbt build` : PASS=16.
+
+### La porte de qualité sur GitHub
+| Changement | lint | python-tests | data-quality | Décision |
+| :--- | :--- | :--- | :--- | :--- |
+| `quality-gate` + `nightly` | vert | vert | vert, Total 8835.40 | fusionnés dans `main` |
+| PR #1 — fournisseur : `unit_price` → `price` | vert | vert | **rouge** à « Data contract on the sample » | fermée sans fusion |
+| PR #2 — collègue : quantités `> -5` | vert | **rouge** : `test_negative_quantity_is_rejected` | sauté (`needs`) | fermée sans fusion |
+
+### Liens à rendre
+- CI verte sur `main` : https://github.com/BerrimaFedi/dataops/actions/runs/45874895282
+- Nightly lancé à la main sur `main` : https://github.com/BerrimaFedi/dataops/actions/runs/47302750638
+
+Remarque : les annotations « Node.js 20 is deprecated » sont de simples avertissements de GitHub sur les versions des actions imposées par la fiche ; elles ne font échouer aucun job.

@@ -1,6 +1,6 @@
 # DataOps — De l'ETL Artisanal à l'ELT Industriel
 
-Ce dépôt contient l'ensemble des travaux pratiques (TP 1, TP 2 et TP 3) du module d'ingénierie des données et DataOps.
+Ce dépôt contient l'ensemble des travaux pratiques (TP 1 à TP 4) du module d'ingénierie des données et DataOps.
 
 ---
 
@@ -29,7 +29,7 @@ dataops-lab1/
 ├── dbt_project.yml             # Configuration du projet dbt
 ├── profiles.yml                # Configuration de l'entrepôt DuckDB
 ├── REPORT.md                   # Compte-rendu complet avec réponses Q1 à Q15
-└── Rapport_DataOps_TP1_TP2_TP3.pdf # Rapport de synthèse PDF (5 pages)
+└── Rapport_DataOps_TP1_TP2_TP3_TP4.pdf # Rapport de synthèse PDF (6 pages)
 ```
 
 ---
@@ -65,4 +65,5 @@ python query.py "select * from revenue_by_country"
 
 ## 📄 Documentation & Rapports
 * Compte-rendu exhaustif : [`REPORT.md`](REPORT.md)
-* Rapport PDF officiel : [`Rapport_DataOps_TP1_TP2_TP3.pdf`](Rapport_DataOps_TP1_TP2_TP3.pdf)
+* Rapport PDF officiel : [`Rapport_DataOps_TP1_TP2_TP3_TP4.pdf`](Rapport_DataOps_TP1_TP2_TP3_TP4.pdf)
+* Compte rendu TP4 (1 page) : [`Compte_Rendu_TP4_Fedi_Berrima.pdf`](Compte_Rendu_TP4_Fedi_Berrima.pdf)
